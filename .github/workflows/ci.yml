@@ -1,0 +1,26 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ADS and test
+        run: |
+          git clone https://github.com/DamionAzure/ads ../ads
+          cd ../ads && git checkout 5c589d3
+          gcc -std=c11 -O2 -shared -fPIC -DADS_BUILD_DLL -Iinclude -o libads.so src/*.c -lpthread
+          export ADS_LIB_DIR=$PWD && cd "$GITHUB_WORKSPACE" && cargo test && ./e2e.sh
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ADS and test
+        shell: bash
+        run: |
+          rustup default stable-x86_64-pc-windows-gnu
+          git clone https://github.com/DamionAzure/ads ../ads
+          cd ../ads && git checkout 5c589d3
+          gcc -std=c11 -O2 -shared -DADS_BUILD_DLL -Iinclude -o ads.dll src/*.c -lws2_32
+          export ADS_LIB_DIR="$(cygpath -m "$PWD")" PATH="$PWD:$PATH"
+          cd "$GITHUB_WORKSPACE" && cargo test

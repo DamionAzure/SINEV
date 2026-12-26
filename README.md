@@ -1,0 +1,47 @@
+# SINEV: SINEV Is Not Environment Variables
+
+Encrypted environment groups, served over ADS to token holders. Tested on Linux. Windows cross-compiles but has not been run.
+Tested against ADS commit 5c589d3.
+
+Build `libads.so` from the ADS repository, then:
+
+    export ADS_LIB_DIR=/path/to/ads
+    cargo test && ./e2e.sh
+    cargo run -- keygen ../sinev.key
+    cargo run -- import ../sinev.key ../store database .env
+    cargo run -- token ../sinev.key ../store database    # prints the token once
+    cargo run -- serve ../sinev.key ../store
+    SINEV_TOKEN=... cargo run -- get database            # in another terminal
+
+Run a program with variables from one or more groups:
+
+    SINEV_TOKEN=... sinev run database -- python app.py
+
+`run` starts nothing unless every group is granted. After a hard kill, `serve`
+takes about 1.5 seconds longer while it removes the old region.
+
+## Managing groups
+
+    sinev list    <keyfile> <store-dir>
+    sinev export  <keyfile> <store-dir> <group> <new-file>   # plaintext output
+    sinev restore <keyfile> <store-dir> <group>              # undo the last change
+    sinev delete  <keyfile> <store-dir> <group>              # removes history too
+
+Three previous versions are kept. Tokens refer to group names, so a group
+recreated after deletion is readable by tokens that allowed the old one.
+
+## C client
+`c/sinev_client.c` and `c/example.c`. Compile them with ADS's `include` folder
+and link with `-lads`.
+
+## Windows
+Build `ads.dll` with MinGW, use the `x86_64-pc-windows-gnu` Rust target and put
+the DLL on `PATH`. Store and key files inherit their folder's permissions, so
+keep them in a folder only your account can read.
+
+## Trust model
+SINEV trusts every process running under the same OS user. It organizes and
+encrypts environment variables, but does not protect them from malicious code
+running as that user. Keep the key file away from the store and out of Git.
+
+Requests (including tokens) and replies cross shared memory unencrypted.

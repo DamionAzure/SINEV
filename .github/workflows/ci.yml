@@ -4,7 +4,7 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build ADS and test
         run: |
           git clone https://github.com/DamionAzure/ads ../ads
@@ -14,7 +14,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build ADS and test
         shell: bash
         run: |
@@ -24,3 +24,15 @@ jobs:
           gcc -std=c11 -O2 -shared -DADS_BUILD_DLL -Iinclude -o ads.dll src/*.c -lws2_32
           export ADS_LIB_DIR="$(cygpath -m "$PWD")" PATH="$PWD:$PATH"
           cd "$GITHUB_WORKSPACE" && cargo test
+
+          cargo build
+          S=target/debug/sinev.exe; T=$(mktemp -d)
+          $S keygen $T/key
+          echo DB_HOST=localhost > $T/.env
+          $S import $T/key $T/store database $T/.env
+          export SINEV_TOKEN=$($S token $T/key $T/store database)
+          $S serve $T/key $T/store & P=$!
+          sleep 3
+          test "$($S run database -- printenv DB_HOST)" = localhost
+          $S get database
+          kill $P

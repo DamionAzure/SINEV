@@ -1,5 +1,10 @@
 # SINEV: SINEV Is Not Environment Variables
 
+> **Status: not actively maintained.**
+> SINEV is a small application built to explore what ADS can do
+> (currently ADS ABI 4). It works as described here, but I don't plan to
+> develop it further. A newer ADS ABI may need changes that won't be made.
+
 Encrypted environment groups, served over ADS to token holders. Tested in CI on Linux and Windows. The Windows end-to-end check covers serve, get and run, but not the C client.
 
 Build `libads.so` from the ADS repository, then:

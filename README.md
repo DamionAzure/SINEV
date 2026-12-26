@@ -1,7 +1,6 @@
 # SINEV: SINEV Is Not Environment Variables
 
-Encrypted environment groups, served over ADS to token holders. Tested on Linux. Windows cross-compiles but has not been run.
-Tested against ADS commit 5c589d3.
+Encrypted environment groups, served over ADS to token holders. Tested in CI on Linux and Windows. The Windows end-to-end check covers serve, get and run, but not the C client.
 
 Build `libads.so` from the ADS repository, then:
 

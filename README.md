@@ -24,6 +24,16 @@ Run a program with variables from one or more groups:
 `run` starts nothing unless every group is granted. After a hard kill, `serve`
 takes about 1.5 seconds longer while it removes the old region.
 
+## Architecture
+
+### Overview
+
+![Overview](docs/diagrams/sinev-overview.svg)
+
+### sinev run
+
+![sinev run](docs/diagrams/sinev-run.svg)
+
 ## Managing groups
 
     sinev list    <keyfile> <store-dir>
